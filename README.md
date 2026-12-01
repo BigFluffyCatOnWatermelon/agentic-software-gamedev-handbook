@@ -60,3 +60,4 @@ At the start of work, discover the actual tools enabled in the current OpenCode 
 Public examples are not controlled benchmarks. Each case states whether there is an inspectable repository, a runnable or playable artifact, a creator report, or only an architecture description. Reported speed, token use, quality, and cost are attributed to the author and are not presented as independently reproduced measurements.
 
 Research checked on 2026-12-01. Model names, agent APIs, local-runtime behavior, and editor command-line flags change; verify current tool documentation and the installed version before copying configuration.
+
