@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Отчёт о разработке</title>
+<style>
+:root{
+ --bg:#101318;--panel:#191e26;--panel2:#202733;--line:#343e4c;--text:#edf1f7;--muted:#aab5c4;
+ --accent:#82b4ff;--good:#55d69e;--warn:#ffd166;--bad:#ff7777;--purple:#c1a0ff;
+ --shadow:0 12px 32px rgba(0,0,0,.18);--radius:14px;--max:1180px;
+}
+@media(prefers-color-scheme:light){
+ :root{--bg:#f4f6f9;--panel:#fff;--panel2:#edf1f6;--line:#cbd3df;--text:#17202c;--muted:#4e5b6b;--accent:#1559a6;--good:#087344;--warn:#795300;--bad:#a51d27;--purple:#6038a5;--shadow:0 8px 24px rgba(24,38,56,.08)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit}
+button{color:inherit}
+:focus-visible{outline:3px solid var(--warn);outline-offset:3px;border-radius:5px}
+.wrap{width:min(var(--max),calc(100% - 32px));margin:auto}
+header.top{padding:34px 0 24px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--panel),transparent)}
+.kicker{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;margin:.35rem 0 .6rem;overflow-wrap:anywhere}
+h2{font-size:1.35rem;margin:0 0 14px}
+h3{font-size:1.04rem;margin:0 0 8px}
+p{margin:.35rem 0 .7rem}
+.muted,.hint{color:var(--muted)}
+.small{font-size:.86rem}
+.link-button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.link-button:hover span,.link-button:focus-visible span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.status-history-entry{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.status-history-entry:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:.9rem}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:18px;margin-top:22px}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel{padding:18px}
+.progress-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.big-number{font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--good);border-radius:99px;min-width:0}
+.progress-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:.85rem}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.summary-cell{padding:12px;background:var(--panel2);border-radius:10px;min-width:0}
+.summary-cell b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.summary-cell span{overflow-wrap:anywhere}
+main{padding:26px 0 60px}
+section{margin:0 0 30px;scroll-margin-top:16px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-head p{margin:0}
+details{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin:9px 0;min-width:0}
+summary{cursor:pointer;list-style:none;padding:13px 15px;display:flex;align-items:center;gap:10px;min-width:0}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";color:var(--muted);font-size:1rem;transition:transform .15s}
+details[open]>summary:before{transform:rotate(90deg)}
+.summary-main{flex:1;min-width:0}
+.summary-title{font-weight:700;overflow-wrap:anywhere}
+.summary-sub{color:var(--muted);font-size:.83rem}
+.detail-body{padding:0 15px 15px;min-width:0}
+.phase-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.phase-track{margin-top:8px}
+.phase-task-list{display:grid;gap:7px;margin-top:12px}
+.task-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.task-row a{font-weight:650;overflow-wrap:anywhere}
+.task-open{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:650;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.task-open:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.task-dialog{width:min(760px,calc(100% - 28px));max-height:min(85vh,900px);padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.task-dialog::backdrop{background:rgba(0,0,0,.64);backdrop-filter:blur(2px)}
+.task-dialog-head{position:sticky;top:0;display:flex;align-items:start;justify-content:space-between;gap:14px;padding:16px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.task-dialog-head h2{margin:0;overflow-wrap:anywhere}
+.task-dialog-close{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer}
+.task-dialog-body{padding:14px 18px 20px;overflow:auto}
+.task-dialog-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.task-side{text-align:right;white-space:nowrap;color:var(--muted);font-size:.83rem}
+.mini-track{height:5px;margin-top:6px;max-width:180px;background:var(--line);border-radius:99px;overflow:hidden}
+.mini-track>span{display:block;height:100%;background:var(--good)}
+.state{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.state .symbol{font-size:.9rem}
+.state.accepted{color:var(--good)}.state.working,.state.review{color:var(--accent)}.state.blocked{color:var(--bad)}.state.queued,.state.not-started{color:var(--muted)}
+.unknown{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;background:var(--warn);color:#241b00;font-size:.72rem;font-weight:800}
+.warning-box{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--panel));border-radius:12px;padding:14px 16px;margin:18px 0}
+.warning-box h2{font-size:1rem;margin:0 0 7px;color:var(--warn)}
+.warning-box ul{margin:0;padding-left:20px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:11px;color:var(--muted)}
+.data-error{margin:28px auto;max-width:760px;padding:22px;border:2px solid var(--bad);border-radius:14px;background:var(--panel)}
+.data-error h2{color:var(--bad)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+input[type=search]{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip,.reset{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 11px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:#071525;border-color:var(--accent);font-weight:800}
+.reset{border-radius:8px}
+.task-card{scroll-margin-top:15px}
+#task-list{max-height:min(62vh,720px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.task-card[hidden],.cycle-card[hidden],.phase-card[hidden]{display:none}
+.task-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+dl.facts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:12px 0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+ul.clean{padding-left:20px;margin:7px 0}
+ul.clean li{margin:3px 0;overflow-wrap:anywhere}
+.check-table,.data-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.check-table th,.check-table td,.data-table th,.data-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.check-table th,.data-table th{color:var(--muted);font-weight:700}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.result{font-weight:800}.result.passed{color:var(--good)}.result.failed{color:var(--bad)}.result.blocked{color:var(--warn)}
+.remark{border-left:3px solid var(--purple);padding:8px 11px;margin:8px 0;background:var(--panel2);border-radius:0 8px 8px 0}
+.remark.bug{border-color:var(--bad)}.remark.risk{border-color:var(--warn)}.remark.deviation{border-color:var(--purple)}.remark.idea{border-color:var(--accent)}
+.remark-kind{font-size:.75rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.list-more{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.list-more:hover{border-color:var(--accent);background:var(--panel)}
+.list-more[hidden]{display:none}
+.cycles{display:grid;gap:8px}
+.cycle-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.cycle-date{color:var(--muted);font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0;min-width:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+figure.wide{grid-column:1/-1}
+figure figcaption{font-weight:700;margin-bottom:10px}
+svg.chart{display:block;width:100%;height:auto;max-height:300px;overflow:visible}
+.chart-table{margin-top:10px}
+.no-data{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:10px}
+footer{border-top:1px solid var(--line);padding:20px 0 34px;color:var(--muted);font-size:.85rem}
+a.anchor{scroll-margin-top:20px}
+.notice{color:var(--muted);font-size:.85rem}
+@media(prefers-color-scheme:light){.chip[aria-pressed=true]{color:#fff}}
+@media(max-width:720px){
+ .wrap{width:min(100% - 22px,var(--max))}
+ .hero-grid{grid-template-columns:1fr}
+ .summary-grid{grid-template-columns:1fr}
+ .charts{grid-template-columns:1fr}
+ figure.wide{grid-column:auto}
+ .phase-top{grid-template-columns:1fr}
+ dl.facts{grid-template-columns:1fr;gap:1px}
+ dd{margin-bottom:7px}
+}
+@media(max-width:480px){
+ body{font-size:14px}
+ header.top{padding-top:24px}
+ .task-row{grid-template-columns:1fr}
+ .task-side{text-align:left;display:flex;gap:8px;flex-wrap:wrap}
+ summary{padding:12px}
+ .detail-body{padding:0 12px 12px}
+ .table-wrap{overflow:visible;border:0}
+ .check-table,.data-table,.check-table tbody,.data-table tbody,.check-table tr,.data-table tr,.check-table td,.data-table td{display:block;width:100%}
+ .check-table thead,.data-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .check-table tr,.data-table tr{border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:6px;background:var(--panel)}
+ .check-table td,.data-table td{display:grid;grid-template-columns:minmax(90px,36%) 1fr;gap:8px;padding:6px;border:0}
+ .check-table td:before,.data-table td:before{content:attr(data-label);font-weight:700;color:var(--muted)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Compact dashboard layout: keep more report content visible at once. */
+:root{--max:1480px;--radius:10px}
+body{font-size:14px;line-height:1.42}
+header.top{padding:10px 0 8px}
+h1{font-size:clamp(1.55rem,3vw,2.2rem);margin:.2rem 0 .35rem}
+h2{font-size:1.16rem;margin:0 0 8px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:.25rem 0 .5rem}
+.meta{gap:5px 12px;font-size:.84rem}
+.hero-grid{gap:8px;margin-top:8px}
+.panel{padding:10px}
+.big-number{font-size:1.55rem}
+.track{height:8px}
+.progress-meta{margin-top:5px;font-size:.8rem}
+.summary-grid{gap:6px;margin-top:7px}
+.summary-cell{padding:7px;border-radius:8px}
+.summary-cell b{margin-bottom:2px}
+main{padding:7px 0 18px}
+section{margin:0 0 8px;scroll-margin-top:8px}
+.section-head{gap:6px;margin-bottom:4px}
+details{margin:3px 0;border-radius:8px}
+summary{padding:6px 8px;gap:6px}
+.summary-sub{font-size:.78rem}
+.detail-body{padding:0 8px 8px}
+.phase-task-list{gap:3px;margin-top:5px}
+.task-row{gap:7px;padding:5px 7px;border-radius:7px}
+.task-side{font-size:.78rem}
+.mini-track{margin-top:4px}
+.state{padding:2px 7px;font-size:.73rem}
+.warning-box{padding:10px 12px;margin:10px 0;border-radius:9px}
+.toolbar{gap:6px;margin:6px 0}
+input[type=search]{padding:6px 8px}
+.chip,.reset{padding:4px 8px}
+.task-tags{gap:6px}
+dl.facts{grid-template-columns:125px minmax(0,1fr);gap:4px 10px;margin:8px 0}
+ul.clean{padding-left:17px;margin:5px 0}
+ul.clean li{margin:2px 0}
+.check-table,.data-table{font-size:.82rem}
+.check-table th,.check-table td,.data-table th,.data-table td{padding:4px 6px}
+.remark{padding:6px 9px;margin:5px 0}
+.cycles{gap:5px}
+.charts{gap:8px}
+figure{padding:9px;border-radius:8px}
+figure figcaption{margin-bottom:5px}
+svg.chart{max-height:190px}
+footer{padding:12px 0 20px;font-size:.8rem}
+@media(min-width:1050px){
+ #main-content{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0 12px;align-items:start}
+ #main-content[hidden]{display:none}
+ #checks-section,#cycle-section{grid-column:1/-1}
+ #phase-section,#remarks-section{grid-column:1}
+ #task-section,#chart-section{grid-column:2}
+ #cycle-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ header.top{padding:12px 0 9px}
+ main{padding:11px 0 24px}
+ section{margin-bottom:8px}
+ .panel{padding:11px}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ body{font-size:13px}
+ .summary-grid{grid-template-columns:1fr}
+}
+@media print{
+ :root{--bg:#fff;--panel:#fff;--panel2:#f2f4f7;--line:#aeb6c1;--text:#111;--muted:#424b57;--accent:#164f91;--good:#126b42;--warn:#755000;--bad:#a11;--purple:#59318e;--shadow:none}
+ body{background:#fff;color:#111;font-size:10pt}
+ .wrap{width:100%;max-width:none}
+ header.top{background:#fff;padding:12px 0}
+ main{padding:14px 0}
+ .panel,figure,details{box-shadow:none;break-inside:avoid}
+ details:not([open])>.detail-body{display:block}
+ summary:before{display:none}
+ .toolbar,.reset{display:none!important}
+ a{color:#111;text-decoration:none}
+ .table-wrap{overflow:visible}
+ .check-table,.data-table{font-size:8pt}
+ footer{padding:10px 0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="kicker" id="ui-kicker">Отчёт о ходе разработки</div>
+  <h1 id="project-name">Загрузка отчёта…</h1>
+  <p id="project-description" class="muted"></p>
+  <div class="meta" id="project-meta"></div>
+  <div id="warnings" aria-live="polite"></div>
+  <div class="hero-grid" id="hero" hidden>
+   <div class="panel">
+    <div class="progress-head"><span class="kicker" id="ui-overall">Общий прогресс</span><span class="big-number" id="overall-percent">—</span></div>
+    <div class="track" id="overall-track" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Общий прогресс"><div class="fill" id="overall-fill"></div></div>
+    <div class="progress-meta"><span id="overall-count">Не оценено</span><span id="overall-unit"></span></div>
+    <p id="goal-text" style="margin-top:14px"></p>
+    <hr id="status-divider" hidden style="border:0;border-top:1px solid var(--line);margin:12px 0 10px">
+    <div id="status-block" hidden style="margin-top:0">
+     <p id="status-previous-line" class="muted small" style="margin:0" hidden><button id="status-history-open" class="link-button" type="button" aria-haspopup="dialog" aria-controls="status-history-dialog" aria-label="Открыть всю историю статусов"><b>Прошлый шаг:</b> <span id="status-previous"></span></button></p>
+     <p id="status-current-line" style="margin:0" hidden><b>Сейчас:</b> <span id="status-current"></span></p>
+     <p id="status-next-line" class="small" style="margin:0" hidden><b>Дальше:</b> <span id="status-next"></span></p>
+    </div>
+   </div>
+   <div class="panel">
+    <h2 id="ui-now">Рабочий контекст</h2>
+    <div class="summary-grid" id="context-grid"></div>
+   </div>
+  </div>
+ </div>
+</header>
+<div class="wrap" id="app">
+ <div class="data-error" id="fatal" role="alert" hidden>
+  <h2>Не удалось загрузить данные отчёта</h2>
+  <p id="fatal-reason"></p>
+  <p>Проверьте, что <code>report-data.js</code> лежит рядом с <code>index.html</code>, содержит корректный JavaScript и присваивает объект в <code>window.REPORT</code>. Страница рассчитана на открытие двойным кликом через <code>file://</code>; сервер не нужен.</p>
+ </div>
+</div>
+<main class="wrap" id="main-content" hidden>
+ <section id="checks-section">
+  <h2 id="ui-checks">Проверки последнего цикла</h2>
+  <div id="latest-checks"></div>
+ </section>
+ <section id="phase-section">
+  <div class="section-head"><div><h2 id="ui-phases">Фазы</h2><p class="muted small" id="phase-hint"></p></div></div>
+  <div id="phase-list"></div>
+ </section>
+ <section id="task-section">
+  <div class="section-head"><div><h2 id="ui-tasks">Задачи</h2><p class="muted small" id="task-count"></p></div></div>
+  <div class="toolbar">
+   <input id="search" type="search" placeholder="Поиск по ID, задачам и циклам…" aria-label="Поиск по задачам и циклам">
+   <button class="reset" id="reset">Сбросить фильтры</button>
+  </div>
+  <div class="chips" id="state-chips" aria-label="Фильтр по состоянию"></div>
+  <div id="task-list"></div>
+ </section>
+ <section id="cycle-section">
+  <div class="section-head"><div><h2 id="ui-cycles">История циклов</h2><p class="muted small" id="cycle-count"></p></div></div>
+  <div id="cycle-list" class="cycles"></div>
+ </section>
+ <section id="remarks-section">
+  <div class="section-head"><div><h2 id="ui-remarks">Замечания</h2></div></div>
+  <div class="chips" id="remark-chips" aria-label="Фильтр замечаний"></div>
+  <div id="remark-list"></div>
+  <button type="button" class="list-more" id="remark-more" aria-controls="remark-list" aria-expanded="false" hidden>Показать все замечания</button>
+ </section>
+ <section id="chart-section">
+  <h2 id="ui-charts">Графики</h2>
+  <div class="charts" id="charts"></div>
+ </section>
+</main>
+<dialog class="task-dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+ <div class="task-dialog-head"><h2 id="task-dialog-title">Задача</h2><button class="task-dialog-close" id="task-dialog-close" type="button">Закрыть</button></div>
+ <div class="task-dialog-body" id="task-dialog-body"></div>
+</dialog>
+<dialog class="task-dialog" id="cycle-dialog" aria-labelledby="cycle-dialog-title">
+ <div class="task-dialog-head"><h2 id="cycle-dialog-title">Цикл</h2><button class="task-dialog-close" id="cycle-dialog-close" type="button">Закрыть</button></div>
+ <div class="task-dialog-body" id="cycle-dialog-body"></div>
+</dialog>
+<dialog class="task-dialog" id="status-history-dialog" aria-labelledby="status-history-dialog-title">
+ <div class="task-dialog-head"><h2 id="status-history-dialog-title">История статусов</h2><button class="task-dialog-close" id="status-history-close" type="button">Закрыть</button></div>
+ <div class="task-dialog-body" id="status-history-body"></div>
+</dialog>
+<footer><div class="wrap"><span id="footer-source">Локальный отчёт · данные загружаются из report-data.js</span><span class="notice"> · Страница не отправляет данные в сеть и не сохраняет их в браузере.</span></div></footer>
+<script src="report-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+const val=(v,empty="нет данных")=>v===undefined||v===null||v===""||(typeof v==="number"&&!Number.isFinite(v))?empty:String(v);
+const fmt=(n,unit="")=>Number.isFinite(Number(n))?`${Number(n).toLocaleString("ru-RU")}${unit?" "+unit:""}`:val(n);
+const labelsDefault={
+ kicker:"Отчёт о ходе разработки",overall:"Общий прогресс",now:"Рабочий контекст",phases:"Фазы",tasks:"Задачи",
+ cycles:"История циклов",checks:"Проверки последнего цикла",remarks:"Замечания",charts:"Графики",
+ current:"Текущий шаг",previous:"Предыдущий результат",next:"Следующий шаг",accepted:"Принято",remaining:"Осталось",
+ weight:"Вес",state:"Состояние",cycle:"Цикл",done:"Сделано",open:"Не сделано",notes:"Примечания",review:"Ревью",
+ files:"Изменённые файлы",time:"Время",verdict:"Вердикт",findings:"Замечания ревью",date:"Дата",result:"Результат",
+ exit:"Exit",evidence:"Подтверждение",progress:"Прогресс",noData:"нет данных",notAssessed:"не оценено",
+ search:"Поиск по ID, задачам и циклам…",reset:"Сбросить фильтры",all:"Все",unknown:"не по схеме"
+};
+const stateInfo={
+ accepted:["✓","Принято"],working:["◐","В работе"],review:["◷","На проверке"],blocked:["!","Заблокировано"],
+ queued:["…","В очереди"],"not-started":["○","Не начато"]
+};
+const resultInfo={passed:["✓","PASS"],failed:["✕","FAIL"],blocked:["!","BLOCKED"],"not-run":["—","not-run"]};
+const remarkTypes=["bug","risk","deviation","idea"];
+const remarkNames={bug:"Ошибка",risk:"Риск",deviation:"Отклонение",idea:"Идея"};
+const REMARK_LIMIT=5;
+let report=null, activeState="all", activeRemark="all", query="", remarksExpanded=false;
+function text(id,v){$(id).textContent=val(v,"");}
+function stateBadge(s){
+ const known=hasOwn(stateInfo,s), x=known?stateInfo[s]:[ "?",String(s) ];
+ return `<span class="state ${known?esc(s):""}"><span class="symbol" aria-hidden="true">${x[0]}</span>${esc(x[1])}</span>${known?"":`<span class="unknown">${esc(labels.unknown)}</span>`}`;
+}
+let labels=labelsDefault;
+function resultBadge(r){
+ const known=hasOwn(resultInfo,r),x=known?resultInfo[r]:["?",String(r)];
+ return `<span class="result ${known?esc(r):""}">${esc(x[1])}</span>${known?"":` <span class="unknown">${esc(labels.unknown)}</span>`}`;
+}
+function pct(a,t){if(!Number.isFinite(Number(a))||!Number.isFinite(Number(t))||Number(t)<=0)return null;return Number(a)/Number(t)*100;}
+function bar(a,t,label){
+ const p=pct(a,t),n=p===null?0:Math.max(0,Math.min(100,p));
+ return p===null?`<div class="no-data">${esc(labels.notAssessed)}</div>`:
+ `<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${esc(t)}" aria-valuenow="${esc(Math.min(Number(a),Number(t)))}" aria-label="${esc(label)}"><div class="fill" style="width:${n}%"></div></div>`;
+}
+function weight(v){return v===undefined||v===null||v===""?labels.noData:fmt(v,report.project?.weightUnit||"");}
+function list(items){return arr(items).length?`<ul class="clean">${arr(items).map(x=>`<li>${esc(typeof x==="object"?JSON.stringify(x):x)}</li>`).join("")}</ul>`:`<span class="muted">${esc(labels.noData)}</span>`;}
+function remarksHTML(items){
+ return arr(items).map(r=>`<div class="remark ${esc(r.kind||"")}"><div class="remark-kind">${esc(remarkNames[r.kind]||val(r.kind,labels.noData))}</div><div>${esc(r.text)}</div>${r.scope?`<div class="muted small">Область: ${esc(r.scope)}</div>`:""}</div>`).join("")||`<p class="muted">${esc(labels.noData)}</p>`;
+}
+function checksHTML(items){
+ if(!arr(items).length)return `<p class="muted">${esc(labels.noData)}</p>`;
+ return `<div class="table-wrap"><table class="check-table"><caption class="muted">Результаты проверок</caption><thead><tr><th>Проверка</th><th>${esc(labels.result)}</th><th>${esc(labels.exit)}</th><th>${esc(labels.evidence)}</th></tr></thead><tbody>${items.map(c=>`<tr><td data-label="Проверка">${esc(val(c.name))}</td><td data-label="${esc(labels.result)}">${resultBadge(c.result)}</td><td data-label="${esc(labels.exit)}">${esc(val(c.exit))}</td><td data-label="${esc(labels.evidence)}">${esc(val(c.evidence))}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function reviewHTML(r){
+ if(!r)return `<p class="muted">${esc(labels.noData)}</p>`;
+ return `<p><b>${esc(labels.verdict)}:</b> ${esc(val(r.verdict))}</p><b>${esc(labels.findings)}:</b>${list(r.findings)}`;
+}
+function safeId(id){return String(id??"").replace(/[^a-zA-Z0-9_-]/g,"_");}
+function anchorId(type,id){return `${type}-${String(id??"")}`;}
+function warn(msg){warnings.push(msg);}
+let warnings=[];
+function validate(d){
+ const phases=arr(d.phases),tasks=arr(d.tasks),cycles=arr(d.cycles),phaseIds=new Set(),taskIds=new Set(),cycleIds=new Set();
+ phases.forEach(p=>{if(phaseIds.has(String(p.id)))warn(`Дублируется ID фазы: ${val(p.id)}`);phaseIds.add(String(p.id));});
+ tasks.forEach(t=>{if(taskIds.has(String(t.id)))warn(`Дублируется ID задачи: ${val(t.id)}`);taskIds.add(String(t.id));});
+ cycles.forEach(c=>{if(cycleIds.has(String(c.id)))warn(`Дублируется ID цикла: ${val(c.id)}`);cycleIds.add(String(c.id));});
+ const validPhaseIds=new Set(phases.map(p=>String(p.id)));
+ const phaseWeightValues=phases.filter(p=>p.weight!==undefined&&p.weight!==null&&p.weight!=="").map(p=>Number(p.weight));
+ if(d.progress?.total!==undefined&&d.progress.total!==null&&phaseWeightValues.length===phases.length&&Math.abs(phaseWeightValues.reduce((a,b)=>a+b,0)-Number(d.progress.total))>1e-8)warn(`Сумма весов фаз (${phaseWeightValues.reduce((a,b)=>a+b,0)}) не равна общему total (${d.progress.total}).`);
+ tasks.forEach(t=>{if(t.phase!==undefined&&!validPhaseIds.has(String(t.phase)))warn(`Задача «${val(t.name)}» (${val(t.id)}) ссылается на отсутствующую фазу «${t.phase}».`);});
+ const validTaskIds=new Set(tasks.map(t=>String(t.id)));
+ phases.forEach(p=>arr(p.taskIds).forEach(id=>{if(!validTaskIds.has(String(id)))warn(`Фаза «${val(p.name)}» ссылается на отсутствующую задачу «${id}».`);}));
+ const total=d.progress?.total,accepted=d.progress?.accepted;
+ if(Number.isFinite(Number(total))&&Number.isFinite(Number(accepted))&&Number(accepted)>Number(total))warn(`Общий accepted (${accepted}) больше total (${total}).`);
+ phases.forEach(p=>{
+  const linked=tasks.filter(t=>String(t.phase)===String(p.id));
+  const sum=linked.reduce((s,t)=>s+(Number.isFinite(Number(t.weight))?Number(t.weight):0),0);
+  if(p.weight!==undefined&&linked.some(t=>t.weight!==undefined)&&Math.abs(sum-Number(p.weight))>1e-8)warn(`Сумма весов задач фазы «${val(p.name)}» (${sum}) не равна весу фазы (${p.weight}).`);
+ });
+ const knownStates=Object.keys(stateInfo),knownResults=Object.keys(resultInfo);
+ tasks.forEach(t=>{
+  if(t.state!==undefined&&!knownStates.includes(t.state))warn(`Неизвестное состояние задачи ${val(t.id)}: «${t.state}».`);
+  arr(t.checks).forEach(ch=>{if(ch.result!==undefined&&!knownResults.includes(ch.result))warn(`Неизвестный результат проверки «${val(ch.name)}»: «${ch.result}».`);});
+ });
+ cycles.forEach(c=>arr(c.checks).forEach(ch=>{if(ch.result!==undefined&&!knownResults.includes(ch.result))warn(`Неизвестный результат проверки «${val(ch.name)}» в цикле ${val(c.id)}: «${ch.result}».`);}));
+ const knownRemarks=["bug","risk","deviation","idea"];
+ [...arr(d.remarks),...cycles.flatMap(c=>arr(c.remarks))].forEach(r=>{if(r.kind!==undefined&&!knownRemarks.includes(r.kind))warn(`Неизвестный вид замечания: «${r.kind}».`);});
+ return {phases,tasks,cycles};
+}
+function computeProgress(){
+ if(report.progress&&report.progress.accepted!==undefined&&report.progress.total!==undefined&&report.progress.accepted!==null&&report.progress.total!==null&&report.progress.accepted!==""&&report.progress.total!=="")return {a:report.progress.accepted,t:report.progress.total,source:"data"};
+ const tasks=arr(report.tasks),withWeights=tasks.filter(t=>t.weight!==undefined&&t.weight!==null&&t.weight!==""&&Number.isFinite(Number(t.weight)));
+ if(!withWeights.length)return {a:null,t:null,source:"none"};
+ const total=withWeights.reduce((s,t)=>s+Number(t.weight||0),0);
+ const accepted=withWeights.filter(t=>t.state==="accepted").reduce((s,t)=>s+Number(t.weight||0),0);
+ return {a:accepted,t:total,source:"tasks"};
+}
+function renderHeader(){
+ const p=obj(report.project),prog=computeProgress(),pr=pct(prog.a,prog.t);
+ text("project-name",p.name||"Без названия проекта");text("project-description",p.description);
+ $("project-meta").innerHTML=[
+  p.updatedAt?`<span>Данные: ${esc(p.updatedAt)}</span>`:"",
+  p.repo?`<span>Источник: <a href="${esc(p.repo)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a></span>`:"",
+  p.timezone?`<span>Часовой пояс: ${esc(p.timezone)}</span>`:""
+ ].filter(Boolean).join("");
+ $("hero").hidden=false;
+ text("overall-percent",pr===null?"—":`${Math.round(pr)}%`);
+ $("overall-track").setAttribute("aria-valuemax",prog.t??0);
+ $("overall-track").setAttribute("aria-valuenow",prog.a??0);
+ $("overall-track").setAttribute("aria-label",pr===null?"Общий прогресс не оценён":`Общий прогресс ${Math.round(pr)} процентов`);
+ $("overall-fill").style.width=pr===null?"0%":`${Math.max(0,Math.min(100,pr))}%`;
+ text("overall-count",prog.a===null?labels.notAssessed:`${fmt(prog.a)} / ${fmt(prog.t)} ${labels.accepted.toLowerCase()}`);
+ text("overall-unit",p.weightUnit||"");
+ text("goal-text",report.goal?`Цель: ${report.goal}`:"Цель: нет данных");
+ const st=obj(report.status),stBlock=$("status-block"),stDivider=$("status-divider");
+ const stLines=[["status-previous",st.previous,"status-previous-line"],["status-current",st.current,"status-current-line"],["status-next",st.next,"status-next-line"]];
+ const hasStatus=stLines.some(([,v])=>typeof v==="string"&&v.trim()!=="");
+ if(stBlock)stBlock.hidden=!hasStatus;
+ if(stDivider)stDivider.hidden=!hasStatus;
+ stLines.forEach(([id,v,lineId])=>{const line=$(lineId),has=typeof v==="string"&&v.trim()!=="";if(line)line.hidden=!has;if($(id))text(id,val(v,"нет данных"))});
+ const c=obj(report.current),cells=[
+  [labels.current,c.item],[labels.checks,c.checks],[labels.previous,c.previous],[labels.next,c.next]
+ ];
+ const ex=obj(report.execution),tokens=obj(ex.tokens),git=obj(ex.git),cost=obj(ex.cost),tm=obj(report.time);
+ if(ex.model||ex.provider||ex.agent)cells.push(["Модель / агент",[ex.model,ex.provider,ex.agent].filter(Boolean).join(" · ")]);
+ if(tokens.input!==undefined||tokens.output!==undefined)cells.push(["Токены",`input ${val(tokens.input)} · output ${val(tokens.output)}${tokens.cachedInput!==undefined?` · cached ${tokens.cachedInput}`:""}`]);
+ if(ex.requests!==undefined||ex.toolCalls!==undefined)cells.push(["Активность",`запросов: ${val(ex.requests)} · вызовов инструментов: ${val(ex.toolCalls)}`]);
+ if(cost.amount!==undefined)cells.push(["Стоимость API",`${val(cost.amount)} ${val(cost.currency,"")}`]);
+ if(git.branch||git.commit)cells.push(["Git",`${val(git.branch)} · ${val(git.commit)}${git.dirty===true?" · есть незакоммиченные изменения":""}`]);
+ if(tm.projectTotal!==undefined&&tm.projectTotal!==null)cells.push(["Время проекта",`${fmt(tm.projectTotal,"мин.")}${tm.coveredCycles?.length?` · циклов учтено: ${tm.coveredCycles.length}`:""}`]);
+ $("context-grid").innerHTML=cells.map(([k,v])=>`<div class="summary-cell"><b>${esc(k)}</b><span>${esc(val(v))}</span></div>`).join("");
+ $("footer-source").textContent=`${p.name||"Отчёт"} · ${val(p.updatedAt,"дата данных не указана")}`;
+}
+function renderStatusHistory(){
+ const list=arr(report.statusHistory),body=$("status-history-body");
+ if(!body)return;
+ if(!list.length){body.innerHTML='<p class="muted">История статусов пока пуста.</p>';return;}
+ body.innerHTML=`<p class="muted small" style="margin-top:0">Записей: ${list.length}. Новые сверху.</p>`+
+  list.slice().reverse().map(e=>`<div class="status-history-entry"><p class="muted small" style="margin:0 0 4px">${esc(val(e.at,"время не указано"))}</p><p style="margin:0"><b>Сейчас:</b> ${esc(val(e.current))}</p></div>`).join("");
+}
+function newestCompletedFirst(tasks){
+ const cycleDates=new Map(arr(report.cycles).map(c=>[String(c.id),String(c.date||"")]));
+ return tasks.map((task,index)=>({task,index,date:cycleDates.get(String(task.cycle))||""}))
+  .sort((a,b)=>{
+   const aDone=a.task.state==="accepted",bDone=b.task.state==="accepted";
+   if(aDone!==bDone)return aDone?-1:1;
+   if(aDone&&bDone&&a.date!==b.date)return b.date.localeCompare(a.date);
+   return a.index-b.index;
+  }).map(entry=>entry.task);
+}
+function renderPhases(phases,tasks){
+ if(!phases.length){$("phase-list").innerHTML='<div class="empty">Фазы не описаны.</div>';return;}
+ const currentPhase=tasks.find(t=>String(t.id)===String(report.current?.item))?.phase ?? phases.find(p=>p.state==="working")?.id;
+ $("phase-list").innerHTML=phases.map((p,i)=>{
+  const linked=tasks.filter(t=>String(t.phase)===String(p.id));
+  const taskRefs=newestCompletedFirst(arr(p.taskIds).length?arr(p.taskIds).map(id=>tasks.find(t=>String(t.id)===String(id))).filter(Boolean):linked);
+  const accepted=taskRefs.filter(t=>t.state==="accepted"&&Number.isFinite(Number(t.weight))).reduce((s,t)=>s+Number(t.weight),0);
+  const knownTotal=taskRefs.every(t=>t.weight!==undefined&&t.weight!==null&&t.weight!==""&&Number.isFinite(Number(t.weight)));
+  const total=knownTotal?taskRefs.reduce((s,t)=>s+Number(t.weight),0):p.weight;
+  const isCurrent=currentPhase!==undefined&&String(p.id)===String(currentPhase);
+  const pctVal=pct(accepted,total);
+  return `<details class="phase-card" id="${anchorId("phase",p.id)}" ${isCurrent?"open":""}><summary><div class="summary-main"><div class="summary-title">${esc(val(p.name))}</div><div class="summary-sub">${taskRefs.length} задач · ${esc(labels.weight)}: ${esc(weight(p.weight))}</div></div><div>${stateBadge(p.state||"not-started")}</div></summary><div class="detail-body">
+  ${p.summary?`<p>${esc(p.summary)}</p>`:""}<div class="phase-top"><span class="muted small">${pctVal===null?labels.notAssessed:`${fmt(accepted)} / ${fmt(total)} · ${Math.round(pctVal)}%`}</span><b>${esc(weight(p.weight))}</b></div>${bar(accepted,total,`Прогресс фазы ${p.name||p.id}`)}
+  <div class="phase-task-list">${taskRefs.map(t=>`<div class="task-row"><div><button class="task-open" type="button" data-task-id="${esc(t.id)}" aria-haspopup="dialog">${esc(val(t.name))}</button><div class="mini-track"><span style="width:${t.state==="accepted"?"100":"0"}%"></span></div></div><div class="task-side">${stateBadge(t.state||"not-started")}<br>${esc(weight(t.weight))}</div></div>`).join("")||'<p class="muted">Задачи не привязаны к фазе.</p>'}</div>
+  </div></details>`;
+ }).join("");
+ document.querySelectorAll(".task-open").forEach(button=>button.addEventListener("click",()=>{
+  const task=tasks.find(t=>String(t.id)===button.dataset.taskId);
+  if(task)showTaskDialog(task);
+ }));
+}
+function showTaskDialog(task){
+ $("task-dialog-title").textContent=val(task.name,"Задача");
+ $("task-dialog-body").innerHTML=`<div class="task-dialog-meta"><span class="state">ID: ${esc(val(task.id))}</span>${stateBadge(task.state||"not-started")}<span class="state">${esc(labels.weight)}: ${esc(weight(task.weight))}</span><span class="state">${esc(labels.cycle)}: ${esc(val(task.cycle))}</span></div><dl class="facts"><dt>${esc(labels.done)}</dt><dd>${list(task.done)}</dd><dt>${esc(labels.open)}</dt><dd>${list(task.open)}</dd><dt>${esc(labels.notes)}</dt><dd>${esc(val(task.notes))}</dd><dt>${esc(labels.checks)}</dt><dd>${checksHTML(task.checks)}</dd><dt>${esc(labels.review)}</dt><dd>${reviewHTML(task.review)}</dd></dl>`;
+ $("task-dialog").showModal();
+}
+function updateRemarkLimit(){
+ const items=[...document.querySelectorAll("#remark-list .remark")];
+ items.forEach((item,index)=>{item.hidden=!remarksExpanded&&index>=REMARK_LIMIT;});
+ const button=$("remark-more");
+ button.hidden=items.length<=REMARK_LIMIT;
+ button.textContent=remarksExpanded?"Свернуть замечания":`Показать все замечания (${items.length})`;
+ button.setAttribute("aria-expanded",String(remarksExpanded));
+}
+function renderTasks(tasks){
+ $("task-count").textContent=`${tasks.length} всего`;
+ if(!tasks.length){$("task-list").innerHTML='<div class="empty">Задачи не описаны.</div>';return;}
+ $("task-list").innerHTML=newestCompletedFirst(tasks).map(t=>{
+  const hay=[t.id,t.name,t.phase,t.cycle].join(" ").toLowerCase();
+  return `<details class="task-card" id="${anchorId("task",t.id)}" data-state="${esc(t.state||"")}" data-search="${esc(hay)}"><summary><div class="summary-main"><div class="summary-title">${esc(val(t.name))}</div><div class="summary-sub">ID: ${esc(val(t.id))} · ${esc(labels.weight)}: ${esc(weight(t.weight))} · ${esc(labels.cycle)}: ${esc(val(t.cycle))}</div></div>${stateBadge(t.state||"not-started")}</summary><div class="detail-body">
+  <dl class="facts"><dt>${esc(labels.done)}</dt><dd>${list(t.done)}</dd><dt>${esc(labels.open)}</dt><dd>${list(t.open)}</dd><dt>${esc(labels.notes)}</dt><dd>${esc(val(t.notes))}</dd><dt>${esc(labels.checks)}</dt><dd>${checksHTML(t.checks)}</dd><dt>${esc(labels.review)}</dt><dd>${reviewHTML(t.review)}</dd></dl>
+  </div></details>`;
+ }).join("");
+}
+function renderCycles(cycles){
+ $("cycle-count").textContent=`${cycles.length} циклов`;
+ if(!cycles.length){$("cycle-list").innerHTML='<div class="empty">История циклов отсутствует.</div>';return;}
+ $("cycle-list").innerHTML=cycles.map(c=>{
+  const snap=c.progressAfter, a=snap?.accepted,t=snap?.total;
+  const title=`${val(c.date)} — ${val(c.title)}`;
+  const hay=[c.id,c.title,c.date,c.phase].join(" ").toLowerCase();
+  return `<details class="cycle-card" id="${anchorId("cycle",c.id)}" data-search="${esc(hay)}"><summary><div class="summary-main"><div class="cycle-line"><span class="cycle-date">${esc(val(c.date))}</span><span class="summary-title">${esc(val(c.title))}</span></div><div class="summary-sub">Принято / всего: ${a===undefined||t===undefined?esc(labels.noData):`${esc(fmt(a))} / ${esc(fmt(t))}`}</div></div><span class="summary-sub">#${esc(val(c.id))}</span></summary><div class="detail-body">
+  ${c.summary?`<p>${esc(c.summary)}</p>`:""}<dl class="facts"><dt>Фаза</dt><dd>${esc(val(c.phase))}</dd><dt>${esc(labels.progress)}</dt><dd>${a===undefined||t===undefined?esc(labels.noData):`${esc(fmt(a))} / ${esc(fmt(t))} (${pct(a,t)===null?"—":Math.round(pct(a,t))+"%"})`}</dd><dt>${esc(labels.files)}</dt><dd>${list(c.changed)}</dd><dt>${esc(labels.checks)}</dt><dd>${checksHTML(c.checks)}</dd><dt>${esc(labels.review)}</dt><dd>${reviewHTML(c.review)}</dd><dt>${esc(labels.time)}</dt><dd>${c.time?`${esc(val(c.time.start))} — ${esc(val(c.time.end))}; ${esc(val(c.time.minutes))} мин.`:esc(labels.noData)}</dd><dt>Замечания</dt><dd>${remarksHTML(c.remarks)}</dd><dt>${esc(labels.next)}</dt><dd>${esc(val(c.next))}</dd></dl>
+  </div></details>`;
+ }).join("");
+}
+function showCycleDialog(cycle){
+ const card=document.getElementById(anchorId("cycle",cycle.id));
+ $("cycle-dialog-title").textContent=val(cycle.date)+" — "+val(cycle.title,"Цикл");
+ $("cycle-dialog-body").innerHTML=card?card.querySelector(".detail-body").innerHTML:"";
+ $("cycle-dialog").showModal();
+}
+function renderLatestChecks(cycles){
+ const last=cycles[cycles.length-1];
+ $("latest-checks").innerHTML=last?`<p class="muted small">Цикл: ${esc(val(last.title))} · ${esc(val(last.date))}</p>${checksHTML(last.checks)}`:'<div class="empty">Нет циклов — проверки отсутствуют.</div>';
+}
+function allRemarks(){
+ const out=[];
+ arr(report.remarks).forEach(r=>out.push({...r,origin:"Проект"}));
+ arr(report.cycles).forEach(c=>arr(c.remarks).forEach(r=>out.push({...r,origin:`${val(c.title)} (${val(c.date)})`})));
+ arr(report.tasks).forEach(t=>arr(t.review?.findings).forEach(f=>out.push({kind:"deviation",text:typeof f==="string"?f:JSON.stringify(f),scope:`Задача ${val(t.id)}`,origin:"Ревью задачи"})));
+ arr(report.cycles).forEach(c=>arr(c.review?.findings).forEach(f=>out.push({kind:"deviation",text:typeof f==="string"?f:JSON.stringify(f),scope:`Цикл ${val(c.id)}`,origin:"Ревью цикла"})));
+ return out;
+}
+function renderRemarks(){
+ const all=allRemarks(),filters=["all",...remarkTypes];
+ $("remark-chips").innerHTML=filters.map(k=>`<button class="chip remark-filter" data-kind="${k}" aria-pressed="${activeRemark===k}">${k==="all"?"Все виды":remarkNames[k]}</button>`).join("");
+ const selected=activeRemark==="all"?all:all.filter(r=>r.kind===activeRemark);
+ $("remark-list").innerHTML=selected.length?selected.map(r=>`<div class="remark ${esc(r.kind||"")}"><div class="remark-kind">${esc(remarkNames[r.kind]||val(r.kind))} · ${esc(val(r.origin))}</div><div>${esc(val(r.text))}</div>${r.scope?`<div class="muted small">${esc(r.scope)}</div>`:""}</div>`).join(""):'<div class="empty">Замечаний этого вида нет.</div>';
+ updateRemarkLimit();
+ document.querySelectorAll(".remark-filter").forEach(b=>b.addEventListener("click",()=>{activeRemark=b.dataset.kind;renderRemarks();}));
+}
+function svgLineChart(cycles){
+ const points=cycles.map(c=>({id:c.id,label:`${val(c.date)} ${val(c.title)}`,a:c.progressAfter?.accepted,t:c.progressAfter?.total}));
+ const valid=points.filter(p=>p.a!==undefined&&p.t!==undefined&&Number.isFinite(Number(p.a))&&Number.isFinite(Number(p.t)));
+ if(!valid.length)return null;
+ const max=Math.max(1,...valid.map(p=>Number(p.t))),w=680,h=220,L=48,R=16,T=18,B=38;
+ const x=i=>L+(w-L-R)*(i/Math.max(1,points.length-1)),y=v=>T+(h-T-B)*(1-Number(v)/max);
+ let paths="",active=[];
+ function flush(){if(active.length){paths+=`<path d="${active.map((p,j)=>j?`H ${x(p.i)} V ${y(p.a)}`:`M ${x(p.i)} ${y(p.a)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`;active=[];}}
+ points.forEach((p,i)=>{if(p.a===undefined||p.t===undefined||!Number.isFinite(Number(p.a))||!Number.isFinite(Number(p.t))){flush();return;}active.push({...p,i});});flush();
+ const circles=points.map((p,i)=>p.a===undefined||p.t===undefined?"":`<circle cx="${x(i)}" cy="${y(p.a)}" r="4" fill="var(--good)"><title>${esc(p.label)}: ${esc(p.a)} / ${esc(p.t)}</title></circle>`).join("");
+ const grid=[0,.25,.5,.75,1].map(f=>`<g><line x1="${L}" x2="${w-R}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="var(--line)"/><text x="${L-8}" y="${y(max*f)+4}" text-anchor="end" fill="var(--muted)" font-size="11">${Math.round(max*f)}</text></g>`).join("");
+ const table=points.map(p=>`<tr><td data-label="Цикл">${esc(p.label)}</td><td data-label="Принято">${esc(val(p.a))}</td><td data-label="Всего">${esc(val(p.t))}</td></tr>`).join("");
+ return `<figure class="wide"><figcaption>Прогресс по истории — ступенчатые snapshots accepted; разрывы означают отсутствие snapshot</figcaption><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="График принятого прогресса по циклам">${grid}${paths}${circles}${points.map((p,i)=>`<text x="${x(i)}" y="${h-12}" text-anchor="middle" fill="var(--muted)" font-size="10">${i+1}</text>`).join("")}</svg><details><summary>Таблица данных графика</summary>${tableHTML(["Цикл","Принято","Всего"],table)}</details></figure>`;
+}
+function tableHTML(headers,rows){return `<div class="table-wrap chart-table"><table class="data-table"><caption class="muted">Числовые данные графика</caption><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;}
+function renderCharts(phases,cycles,tasks){
+ const charts=[];
+ const line=svgLineChart(cycles);if(line)charts.push(line);else charts.push(`<figure class="wide"><figcaption>Прогресс по истории</figcaption><div class="no-data">Нет данных: отсутствуют snapshots accepted/total.</div></figure>`);
+ const phaseRows=phases.map(p=>{
+  const linked=tasks.filter(t=>String(t.phase)===String(p.id));
+  const total=linked.every(t=>t.weight!==undefined&&t.weight!==null&&Number.isFinite(Number(t.weight)))?linked.reduce((s,t)=>s+Number(t.weight),0):Number(p.weight);
+  const accepted=linked.filter(t=>t.state==="accepted").reduce((s,t)=>s+(Number(t.weight)||0),0);
+  return {name:p.name||p.id,a:accepted,t:Number.isFinite(total)?total:null,r:Number.isFinite(total)?Math.max(0,total-accepted):null};
+ });
+ const phaseSvg=phaseRows.length?`<svg class="chart" viewBox="0 0 680 ${Math.max(100,phaseRows.length*42+24)}" role="img" aria-label="Распределение принятого и оставшегося веса по фазам">${phaseRows.map((p,i)=>{const y=12+i*42,scale=p.t>0?500/p.t:0,aw=p.a*scale,rw=(p.r||0)*scale;return `<text x="0" y="${y+12}" fill="var(--text)" font-size="12">${esc(String(p.name).slice(0,34))}</text><rect x="0" y="${y+19}" width="${aw}" height="12" rx="4" fill="var(--good)"/><rect x="${aw}" y="${y+19}" width="${rw}" height="12" rx="4" fill="var(--line)"/><text x="515" y="${y+29}" fill="var(--muted)" font-size="11">${p.t===null?"не оценено":`${p.a} / ${p.t}`}</text>`}).join("")}</svg>`:'<div class="no-data">Нет фаз.</div>';
+ const phaseTable=phaseRows.map(p=>`<tr><td data-label="Фаза">${esc(p.name)}</td><td data-label="Принято">${esc(fmt(p.a))}</td><td data-label="Осталось">${esc(val(p.r))}</td><td data-label="Всего">${esc(val(p.t))}</td></tr>`).join("");
+ charts.push(`<figure><figcaption>Фазы — принятый и оставшийся вес</figcaption>${phaseSvg}<details><summary>Таблица данных графика</summary>${tableHTML(["Фаза","Принято","Осталось","Всего"],phaseTable)}</details></figure>`);
+ const pace=cycles.map((c,i)=>{const prev=i?cycles[i-1].progressAfter:null,cur=c.progressAfter;if(prev?.accepted===undefined||cur?.accepted===undefined)return null;const delta=Number(cur.accepted)-Number(prev.accepted);return Number.isFinite(delta)?{cycle:c.title||c.id,date:c.date,delta}:null;}).filter(Boolean);
+ if(pace.length){
+  const max=Math.max(1,...pace.map(p=>Math.abs(p.delta))),h=Math.max(100,pace.length*38+24);
+  const bars=pace.map((p,i)=>{const y=12+i*38,w=Math.abs(p.delta)/max*360;return `<text x="0" y="${y+13}" fill="var(--text)" font-size="12">${esc(String(p.cycle).slice(0,28))}</text><rect x="0" y="${y+19}" width="${w}" height="12" rx="4" fill="${p.delta>=0?"var(--good)":"var(--bad)"}"/><text x="375" y="${y+29}" fill="var(--muted)" font-size="11">${p.delta>0?"+":""}${p.delta}</text>`}).join("");
+  const paceTable=pace.map(p=>`<tr><td data-label="Цикл">${esc(val(p.date))} — ${esc(p.cycle)}</td><td data-label="Принято за цикл">${p.delta>0?"+":""}${esc(p.delta)}</td></tr>`).join("");
+  charts.push(`<figure><figcaption>Темп — изменение accepted между соседними snapshots</figcaption><svg class="chart" viewBox="0 0 520 ${h}" role="img" aria-label="Принятый вес за цикл">${bars}</svg><details><summary>Таблица данных графика</summary>${tableHTML(["Цикл","Принято за цикл"],paceTable)}</details></figure>`);
+ }else charts.push(`<figure><figcaption>Темп — принятый вес за цикл</figcaption><div class="no-data">нет данных: для расчёта нужны два соседних snapshot с accepted.</div></figure>`);
+ $("charts").innerHTML=charts.join("");
+}
+function applyFilters(){
+ const q=query.trim().toLowerCase();
+ document.querySelectorAll(".task-card").forEach(el=>{
+  el.hidden=!((!q||el.dataset.search.includes(q)||el.textContent.toLowerCase().includes(q))&&(activeState==="all"||el.dataset.state===activeState));
+ });
+ document.querySelectorAll(".cycle-card").forEach(el=>{el.hidden=!!q&&!el.dataset.search.includes(q)&&!el.textContent.toLowerCase().includes(q);});
+}
+function renderFilters(){
+ const states=["all",...Object.keys(stateInfo)];
+ $("state-chips").innerHTML=states.map(s=>`<button class="chip state-filter" data-state="${s}" aria-pressed="${activeState===s}">${s==="all"?"Все":stateInfo[s][1]}</button>`).join("");
+ document.querySelectorAll(".state-filter").forEach(b=>b.addEventListener("click",()=>{activeState=b.dataset.state;renderFilters();applyFilters();}));
+ $("search").addEventListener("input",e=>{query=e.target.value.toLowerCase();applyFilters();});
+ $("reset").addEventListener("click",()=>{query="";activeState="all";$("search").value="";renderFilters();applyFilters();});
+}
+function jumpToHash(){
+ if(!location.hash)return;
+ const id=decodeURIComponent(location.hash.slice(1)),target=document.getElementById(id);
+ if(!target)return;
+ if(target.classList.contains("cycle-card")){
+  if(target.hidden){query="";$("search").value="";applyFilters();}
+  const cycle=arr(report.cycles).find(c=>anchorId("cycle",c.id)===target.id);
+  if(cycle)showCycleDialog(cycle);
+  return;
+ }
+ if(target.classList.contains("task-card")&&target.hidden){
+  query="";activeState="all";$("search").value="";
+  document.querySelectorAll(".state-filter").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state==="all")));
+  applyFilters();
+ }
+ let node=target;while(node&&node.tagName!=="DETAILS"){node=node.parentElement;}
+ if(node)node.open=true;
+ setTimeout(()=>target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}),0);
+}
+function showFatal(reason){
+ $("fatal").hidden=false;$("fatal-reason").textContent=reason;
+ $("project-name").textContent="Отчёт недоступен";$("hero").hidden=true;$("main-content").hidden=true;
+}
+function init(){
+ if(!("REPORT" in window)||!window.REPORT||typeof window.REPORT!=="object"||Array.isArray(window.REPORT)||!Object.keys(window.REPORT).length){
+  showFatal("window.REPORT отсутствует или содержит пустой объект. Возможно, файл не найден, в нём синтаксическая ошибка или данные ещё не заполнены.");return;
+ }
+ report=window.REPORT;labels={...labelsDefault,...obj(report.labels)};
+ warnings=[];
+ const {phases,tasks,cycles}=validate(report);
+ renderHeader();renderPhases(phases,tasks);renderTasks(tasks);renderCycles(cycles);
+ document.querySelectorAll(".cycle-card > summary").forEach(summary=>summary.addEventListener("click",event=>{
+  event.preventDefault();
+  const card=summary.closest(".cycle-card");
+  const cycle=cycles.find(c=>anchorId("cycle",c.id)===card.id);
+  if(cycle)showCycleDialog(cycle);
+ }));
+ renderLatestChecks(cycles);renderRemarks();renderCharts(phases,cycles,tasks);renderFilters();
+ $("task-dialog-close").addEventListener("click",()=>$("task-dialog").close());
+ $("cycle-dialog-close").addEventListener("click",()=>$("cycle-dialog").close());
+ $("status-history-open").addEventListener("click",()=>{renderStatusHistory();$("status-history-dialog").showModal();});
+ $("status-history-close").addEventListener("click",()=>$("status-history-dialog").close());
+ $("remark-more").addEventListener("click",()=>{remarksExpanded=!remarksExpanded;updateRemarkLimit();});
+ applyFilters();
+ $("main-content").hidden=false;
+ if(warnings.length)$("warnings").innerHTML=`<div class="warning-box"><h2>Предупреждения целостности данных (${warnings.length})</h2><ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`;
+ $("ui-kicker").textContent=labels.kicker;$("ui-overall").textContent=labels.overall;$("ui-now").textContent=labels.now;
+ $("ui-phases").textContent=labels.phases;$("ui-tasks").textContent=labels.tasks;$("ui-cycles").textContent=labels.cycles;
+ $("ui-checks").textContent=labels.checks;$("ui-remarks").textContent=labels.remarks;$("ui-charts").textContent=labels.charts;
+ $("search").placeholder=labels.search;$("reset").textContent=labels.reset;
+ jumpToHash();
+}
+window.addEventListener("hashchange",jumpToHash);
+window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+window.addEventListener("afterprint",()=>{});
+try{init();}catch(e){showFatal(`Ошибка обработки данных: ${e.message||e}`);console.error("Report renderer:",e);}
+})();
+</script>
+</body>
+</html>
