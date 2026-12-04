@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/data/item_type.gd" id="1_it"]
+
+[resource]
+script = ExtResource("1_it")
+id = &"stone"
+display_name = "Stone"
+stack_size = 64
+place_block_id = &"stone"

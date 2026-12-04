@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/data/recipe.gd" id="1_r"]
+
+[resource]
+script = ExtResource("1_r")
+station = &"hand"
+pattern = Array[StringName]([&"stone", &"stone", &"", &"", &"", &"", &"", &"", &""])
+output_item_id = &"stick"
+output_count = 1
+cook_time = 0.0

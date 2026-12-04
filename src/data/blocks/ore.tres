@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="2_bt"]
+
+[resource]
+script = ExtResource("2_bt")
+id = &"ore"
+numeric_id = 6
+display_name = "Ore"
+color = Color(0.36, 0.33, 0.3, 1)
+is_solid = true
+hardness = 3.0
+tool_kind = &"pickaxe"

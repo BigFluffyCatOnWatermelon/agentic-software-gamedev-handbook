@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="1_bt"]
+
+[resource]
+script = ExtResource("1_bt")
+id = &"leaves"
+numeric_id = 5
+display_name = "Leaves"
+color = Color(0.2, 0.5, 0.2, 1)
+is_solid = true
+hardness = 0.2
+tool_kind = &"axe"

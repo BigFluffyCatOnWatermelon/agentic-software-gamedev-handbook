@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://src/data/block_type.gd" id="1_bt"]
+
+[resource]
+script = ExtResource("1_bt")
+id = &"grass"
+numeric_id = 1
+display_name = "Grass"
+color = Color(0.35, 0.72, 0.28, 1)
+is_solid = true
+hardness = 0.6
+tool_kind = &"shovel"
